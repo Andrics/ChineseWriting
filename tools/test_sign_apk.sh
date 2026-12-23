@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests sign_apk.sh with a throwaway key: test_sign_apk.sh <apk> <folder from create_signing_key.ps1 -TestFolder>
+# Tests sign_apk.sh with a throwaway key: test_sign_apk.sh <apk> <folder from test_create_signing_key.ps1>
 set -euo pipefail
 apk=$1
 key=$(cat "$2/SIGNING_KEY")

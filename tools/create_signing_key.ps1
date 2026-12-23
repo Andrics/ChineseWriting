@@ -1,8 +1,5 @@
 # Makes the permanent signing key for the app and helps you store it in the GitHub secrets.
 # Needs only Windows. The key and its password are never shown or sent anywhere by this script.
-#
-# -TestFolder is for CI: it writes what you would paste into files there and asks nothing.
-param([string]$TestFolder)
 
 & {
     $ErrorActionPreference = 'Stop'
@@ -17,10 +14,7 @@ param([string]$TestFolder)
         [System.Windows.Forms.Clipboard]::SetDataObject($data, $true)
     }
 
-    $folder = $TestFolder
-    if (-not $folder) {
-        $folder = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Chinese Writing signing key'
-    }
+    $folder = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Chinese Writing signing key'
     $file = Join-Path $folder 'chinese-writing-signing-key.p12'
     if (Test-Path $file) {
         Write-Host "There is already a key: $file" -ForegroundColor Yellow
@@ -46,12 +40,6 @@ param([string]$TestFolder)
     New-Item -ItemType Directory -Force $folder | Out-Null
     [System.IO.File]::WriteAllBytes($file, $bytes)
     $key = [Convert]::ToBase64String($bytes)
-
-    if ($TestFolder) {
-        [System.IO.File]::WriteAllText((Join-Path $folder 'SIGNING_KEY'), $key)
-        [System.IO.File]::WriteAllText((Join-Path $folder 'SIGNING_PASSWORD'), $password)
-        return
-    }
 
     $page = 'https://github.com/Andrics/ChineseWriting/settings/secrets/actions/new'
 

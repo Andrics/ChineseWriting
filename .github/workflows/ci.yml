@@ -110,7 +110,7 @@ jobs:
       # Windows PowerShell 5.1, which every Windows computer has.
       - name: Make a key
         shell: powershell
-        run: tools/create_signing_key.ps1 -TestFolder "$env:RUNNER_TEMP/key"
+        run: tools/test_create_signing_key.ps1 "$env:RUNNER_TEMP/key"
       - name: Sign with it
         shell: bash
         run: tools/test_sign_apk.sh app-release.apk "$RUNNER_TEMP/key"
