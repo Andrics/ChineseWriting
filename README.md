@@ -24,7 +24,7 @@ An Android app for learning to write Chinese characters by hand, with a pen on a
 - **Adapts** to phones, tablets, split screen, and the light or dark theme of the device.
 
 It needs Android 8.0 or later. To install it, open `chinese-writing.apk` from the
-[preview release](https://github.com/Andrics/ChineseWriting/releases/tag/preview) on your device.
+[latest release](https://github.com/Andrics/ChineseWriting/releases/latest) on your device.
 
 ## Building
 
