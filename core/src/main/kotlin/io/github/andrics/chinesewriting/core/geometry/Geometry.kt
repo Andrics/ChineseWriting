@@ -1,8 +1,8 @@
 package io.github.andrics.chinesewriting.core.geometry
 
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 /** A point in glyph space: a [GLYPH_SIZE] square with the origin at the top left and y pointing down. */
 data class Point(val x: Float, val y: Float) {
@@ -10,7 +10,7 @@ data class Point(val x: Float, val y: Float) {
     operator fun minus(other: Point) = Point(x - other.x, y - other.y)
     operator fun times(factor: Float) = Point(x * factor, y * factor)
 
-    fun distanceTo(other: Point): Float = hypot(x - other.x, y - other.y)
+    fun distanceTo(other: Point): Float = sqrt((x - other.x) * (x - other.x) + (y - other.y) * (y - other.y))
 }
 
 /** Side of the square that every glyph is defined in. */

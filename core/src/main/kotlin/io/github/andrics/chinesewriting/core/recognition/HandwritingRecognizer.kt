@@ -3,9 +3,9 @@ package io.github.andrics.chinesewriting.core.recognition
 import io.github.andrics.chinesewriting.core.geometry.Point
 import io.github.andrics.chinesewriting.core.geometry.resample
 import kotlin.math.abs
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 /**
  * Finds the symbols whose centre lines look most like a drawing.
@@ -37,22 +37,27 @@ class HandwritingRecognizer(templates: Map<String, List<List<Point>>>) {
     private fun cost(drawn: Array<FloatArray>, template: Array<FloatArray>): Float {
         // Pair up the closest strokes first. This is near enough to the best assignment here, and fast
         // enough to try thousands of templates while the user is drawing.
-        val pairs = ArrayList<Triple<Float, Int, Int>>(drawn.size * template.size)
+        // Each pair is packed into one number, distance first, so that sorting allocates nothing.
+        val pairs = LongArray(drawn.size * template.size)
         for (i in drawn.indices) {
             for (j in template.indices) {
                 val outOfOrder = abs(i.toFloat() / drawn.size - j.toFloat() / template.size) * ORDER_WEIGHT
-                pairs += Triple(strokeDistance(drawn[i], template[j]) + outOfOrder, i, j)
+                val distance = strokeDistance(drawn[i], template[j]) + outOfOrder
+                pairs[i * template.size + j] =
+                    ((distance * DISTANCE_UNITS).toLong() shl 32) or (i.toLong() shl 16) or j.toLong()
             }
         }
-        pairs.sortBy { it.first }
+        pairs.sort()
         val usedDrawn = BooleanArray(drawn.size)
         val usedTemplate = BooleanArray(template.size)
         var total = 0f
-        for ((distance, i, j) in pairs) {
+        for (pair in pairs) {
+            val i = (pair shr 16).toInt() and 0xFFFF
+            val j = pair.toInt() and 0xFFFF
             if (usedDrawn[i] || usedTemplate[j]) continue
             usedDrawn[i] = true
             usedTemplate[j] = true
-            total += distance
+            total += (pair shr 32) / DISTANCE_UNITS
         }
         val unpaired = abs(drawn.size - template.size)
         return (total + unpaired * UNPAIRED_COST) / max(drawn.size, template.size)
@@ -64,12 +69,15 @@ class HandwritingRecognizer(templates: Map<String, List<List<Point>>>) {
         for (i in 0 until SAMPLES) {
             val x = a[2 * i]
             val y = a[2 * i + 1]
-            forward += hypot(x - b[2 * i], y - b[2 * i + 1])
+            forward += length(x - b[2 * i], y - b[2 * i + 1])
             val r = SAMPLES - 1 - i
-            backward += hypot(x - b[2 * r], y - b[2 * r + 1])
+            backward += length(x - b[2 * r], y - b[2 * r + 1])
         }
         return min(forward, backward + REVERSED_COST * SAMPLES) / SAMPLES
     }
+
+    /** Much faster than hypot, which guards against overflow that can't happen here. */
+    private fun length(x: Float, y: Float) = sqrt(x * x + y * y)
 
     /** Fits the drawing into a unit box, so that it can be drawn at any size and place. */
     private fun normalize(strokes: List<List<Point>>): Array<FloatArray> {
@@ -98,5 +106,6 @@ class HandwritingRecognizer(templates: Map<String, List<List<Point>>>) {
         const val ORDER_WEIGHT = 0.08f
         const val REVERSED_COST = 0.06f
         const val UNPAIRED_COST = 0.35f
+        const val DISTANCE_UNITS = 100_000f
     }
 }
