@@ -1,12 +1,15 @@
 package io.github.andrics.chinesewriting
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModelProvider
@@ -26,6 +30,7 @@ import io.github.andrics.chinesewriting.core.geometry.Point
 import io.github.andrics.chinesewriting.core.geometry.resample
 import io.github.andrics.chinesewriting.core.practice.PracticeMode
 import io.github.andrics.chinesewriting.core.practice.PracticeResult
+import io.github.andrics.chinesewriting.core.progress.Progress
 import io.github.andrics.chinesewriting.core.progress.SystemProgress
 import io.github.andrics.chinesewriting.navigation.Route
 import java.io.File
@@ -34,6 +39,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 private const val PHONE = "w411dp-h891dp-xhdpi"
@@ -233,6 +239,70 @@ class AppTest {
         click("Settings")
         waitForText("Appearance")
         screenshot("tablet-settings-dark")
+    }
+
+    @Test
+    fun `a backup of another device is merged or replaces the progress`() {
+        practiseForTwoWeeks()
+        val before = progress
+        val other = Progress().update("zh") {
+            it.record(PracticeResult("鑫", PracticeMode.Memory, 24, emptySet(), 0, 0.8f), container.today()).toggleFavorite("鑫")
+        }
+        container.progress.update { other }
+        val file = File.createTempFile("backup", ".json").apply { writeText(container.progress.encode()) }
+        container.progress.update { it.update("zh") { before } }
+        compose.runOnUiThread { navigator().open(Route.Settings) }
+
+        loadBackup(file)
+        waitForText("Characters in the backup: 1")
+        screenshot("phone-merge")
+        click("Merge")
+        compose.waitForIdle()
+        assertEquals(before.cards.keys + "鑫", progress.cards.keys)
+        assertEquals(before.favorites + "鑫", progress.favorites)
+
+        loadBackup(file)
+        waitForText("Characters in the backup: 1")
+        click("Replace")
+        compose.waitForIdle()
+        assertEquals(other["zh"], progress)
+
+        // Any JSON file can be opened, but one without progress must not remove what is there.
+        file.writeText("{}")
+        loadBackup(file)
+        repeat(5) {
+            Thread.sleep(100)
+            compose.waitForIdle()
+        }
+        compose.onNodeWithText("Replace").assertDoesNotExist()
+        assertEquals(other["zh"], progress)
+    }
+
+    @Test
+    fun `automatic backups ask for a folder and report a failure`() {
+        practiseForTwoWeeks()
+        compose.runOnUiThread { navigator().open(Route.Settings) }
+        waitForText("Back up automatically")
+        compose.onNodeWithText("Back up automatically").performScrollTo().performClick()
+        val request = shadowOf(compose.activity).nextStartedActivityForResult.intent
+        assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, request.action)
+        answer(request, Uri.parse("content://missing.app/tree/folder"))
+        waitForText("failed. Choose the folder again")
+        compose.onNodeWithText("Change folder").performScrollTo()
+        screenshot("phone-backup-failed")
+        compose.onNodeWithText("Back up automatically").performScrollTo().performClick()
+        compose.onNodeWithText("Change folder").assertDoesNotExist()
+        assertEquals(null, container.autoBackup.state.value.folder)
+    }
+
+    private fun loadBackup(file: File) {
+        waitForText("Load a backup")
+        compose.onNodeWithText("Load a backup").performScrollTo().performClick()
+        answer(shadowOf(compose.activity).nextStartedActivityForResult.intent, Uri.fromFile(file))
+    }
+
+    private fun answer(request: Intent, uri: Uri) = compose.runOnUiThread {
+        shadowOf(compose.activity).receiveResult(request, Activity.RESULT_OK, Intent().setData(uri))
     }
 
     private fun open(symbol: String) {

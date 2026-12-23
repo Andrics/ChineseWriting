@@ -1,10 +1,13 @@
 package io.github.andrics.chinesewriting.ui.settings
 
 import android.os.Build
+import android.provider.DocumentsContract
+import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -39,15 +42,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.andrics.chinesewriting.core.ink.PenInput
 import io.github.andrics.chinesewriting.core.practice.Strictness
+import io.github.andrics.chinesewriting.core.progress.AutoBackup
+import io.github.andrics.chinesewriting.core.progress.Progress
 import io.github.andrics.chinesewriting.core.progress.SystemProgress
+import io.github.andrics.chinesewriting.core.progress.merge
 import io.github.andrics.chinesewriting.navigation.Route
 import io.github.andrics.chinesewriting.settings.GridStyle
 import io.github.andrics.chinesewriting.settings.InkStyle
 import io.github.andrics.chinesewriting.settings.Settings
 import io.github.andrics.chinesewriting.settings.ThemeMode
 import io.github.andrics.chinesewriting.ui.LocalNavigator
+import io.github.andrics.chinesewriting.ui.LocalProgress
 import io.github.andrics.chinesewriting.ui.LocalServices
 import io.github.andrics.chinesewriting.ui.LocalSettings
 import io.github.andrics.chinesewriting.ui.components.TopBar
@@ -126,7 +134,10 @@ fun SettingsScreen() {
                 }
                 Toggle("Vibrate", null, settings.haptics) { change { copy(haptics = it) } }
             }
-            Group("Your progress") { BackupButtons() }
+            Group("Your progress") {
+                AutoBackupSetting()
+                BackupButtons()
+            }
             Group("About") {
                 Text(
                     "Everything stays on this device. The app needs no account and no internet.",
@@ -205,11 +216,51 @@ private fun GoalSlider(goal: Int, onChange: (Int) -> Unit) {
     }
 }
 
+/** Where the folder picker opens. Another folder can be chosen from there. */
+private val DOCUMENTS = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")
+
+@Composable
+private fun AutoBackupSetting() {
+    val services = LocalServices.current
+    val context = LocalContext.current
+    val backup by services.autoBackup.state.collectAsStateWithLifecycle()
+    val chooseFolder = rememberLauncherForActivityResult(OpenDocumentTree()) { uri ->
+        if (uri != null) services.turnOnAutoBackup(uri)
+    }
+    val isOn = backup.folder != null
+
+    Column {
+        Toggle(
+            "Back up automatically",
+            "Saves your progress to a folder you choose whenever you leave the app. " +
+                "The last ${AutoBackup.KEPT_DAYS} days with practice are kept.",
+            isOn,
+        ) { if (it) chooseFolder.launch(DOCUMENTS) else services.turnOffAutoBackup() }
+        if (isOn) {
+            val savedAt = backup.savedAt
+            if (backup.hasFailed) {
+                Text(
+                    "The last backup to ${backup.folderName} failed. Choose the folder again.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            } else if (savedAt != null) {
+                val time = DateUtils.formatDateTime(context, savedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME)
+                Detail("Last backup to ${backup.folderName}: $time")
+            } else {
+                Detail("The first backup to ${backup.folderName} is made once you have some progress.")
+            }
+            TextButton(onClick = { chooseFolder.launch(DOCUMENTS) }) { Text("Change folder") }
+        }
+    }
+}
+
 @Composable
 private fun BackupButtons() {
     val services = LocalServices.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var loaded by remember { mutableStateOf<Progress?>(null) }
     var isConfirmingReset by remember { mutableStateOf(false) }
     fun say(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
 
@@ -231,8 +282,8 @@ private fun BackupButtons() {
                 val text = withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
                 }
-                services.progress.restore(text)
-                say("Progress restored")
+                val backup = withContext(Dispatchers.Default) { services.progress.decode(text) }
+                if (backup.isEmpty) say("There is no progress in this file") else loaded = backup
             } catch (_: IOException) {
                 say("The file could not be read")
             } catch (_: SerializationException) {
@@ -244,9 +295,25 @@ private fun BackupButtons() {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(onClick = { export.launch("chinese-writing-backup.json") }) { Text("Save a backup") }
         OutlinedButton(onClick = { import.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }) {
-            Text("Restore a backup")
+            Text("Load a backup")
         }
         TextButton(onClick = { isConfirmingReset = true }) { Text("Reset progress", color = MaterialTheme.colorScheme.error) }
+    }
+    loaded?.let { backup ->
+        LoadBackupDialog(
+            inBackup = backup[services.system.id].cards.size,
+            onMerge = {
+                services.progress.update { it.merge(backup) }
+                loaded = null
+                say("Progress merged")
+            },
+            onReplace = {
+                services.progress.update { backup }
+                loaded = null
+                say("Progress replaced")
+            },
+            onCancel = { loaded = null },
+        )
     }
     if (isConfirmingReset) {
         AlertDialog(
@@ -262,4 +329,26 @@ private fun BackupButtons() {
             dismissButton = { TextButton(onClick = { isConfirmingReset = false }) { Text("Cancel") } },
         )
     }
+}
+
+@Composable
+private fun LoadBackupDialog(inBackup: Int, onMerge: () -> Unit, onReplace: () -> Unit, onCancel: () -> Unit) {
+    val here = LocalProgress.current.cards.size
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text("Merge with your progress?") },
+        text = {
+            Text(
+                "Characters in the backup: $inBackup\nCharacters on this device: $here\n\n" +
+                    "Merging keeps what you learned on both. To bring another device up to date as well, " +
+                    "save a backup here afterwards and merge it there.\n\n" +
+                    "Replacing removes the progress on this device.",
+            )
+        },
+        confirmButton = { TextButton(onClick = onMerge) { Text("Merge") } },
+        dismissButton = {
+            TextButton(onClick = onCancel) { Text("Cancel") }
+            TextButton(onClick = onReplace) { Text("Replace", color = MaterialTheme.colorScheme.error) }
+        },
+    )
 }

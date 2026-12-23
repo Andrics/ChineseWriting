@@ -21,7 +21,9 @@ An Android app for learning to write Chinese characters by hand, with a pen on a
 - **Has courses** for absolute beginners, HSK 3.0 (2026 word list) and HSK 2.0.
 - **Finds characters** by pinyin, by English meaning, or by drawing them, in any stroke order.
 - **Gives you squared paper** for writing freely, with your own text to copy.
-- **Works offline**, without an account, ads or tracking. Progress can be saved to a file and restored.
+- **Works offline**, without an account, ads or tracking. Progress can be saved to a file and
+  restored.
+- **Backs up by itself**, if you like, to a folder you choose, and **merges progress** from two devices.
 - **Adapts** to phones, tablets, split screen, and the light or dark theme of the device.
 
 It needs Android 8.0 or later. To install it, open `chinese-writing.apk` from the
@@ -43,7 +45,7 @@ The screen tests save screenshots to `app/build/screenshots`.
 Release builds are signed if `SIGNING_KEYSTORE` (a path), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
 `SIGNING_KEY_PASSWORD` are set in the environment. Without them they use the debug key of the machine that
 built them, so Android refuses to update one build with another from a different machine. Save a backup in the
-settings before you uninstall the old one. Keys never go into the repository.
+settings before you uninstall the old one, and load it in the new one. Keys never go into the repository.
 
 ## How it is organized
 
