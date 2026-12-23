@@ -16,7 +16,8 @@ An Android app for learning to write Chinese characters by hand, with a pen on a
 - **Checks your writing.** Every stroke is compared with the model, and mistakes are explained: wrong order,
   wrong direction, too short. Trace a character, follow its outline, or write it from memory.
 - **Is made for pens.** Pressure, palm rejection, hover preview, the eraser end and the side button all work.
-- **Brings characters back** just before you would forget them, with spaced repetition.
+- **Brings characters back** just before you would forget them, with the
+  [FSRS](https://github.com/open-spaced-repetition) scheduler.
 - **Has courses** for absolute beginners, HSK 3.0 (2026 word list) and HSK 2.0.
 - **Finds characters** by pinyin, by English meaning, or by drawing them, in any stroke order.
 - **Gives you squared paper** for writing freely, with your own text to copy.
@@ -48,7 +49,7 @@ settings before you uninstall the old one. Keys never go into the repository.
 
 | Module | What is in it |
 | --- | --- |
-| `core` | Everything that is the same for any script: stroke matching, practice sessions, review scheduling, progress, handwriting search. Plain Kotlin. |
+| `core` | Everything that is the same for any script: stroke matching, practice sessions, review scheduling with FSRS, progress, handwriting search. Plain Kotlin. |
 | `languages/chinese` | Everything that is specific to Chinese: data files, dictionary, pinyin search, courses. Plain Kotlin. |
 | `app` | The Android app: screens, navigation, pen input, settings. |
 

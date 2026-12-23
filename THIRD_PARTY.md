@@ -10,6 +10,7 @@ The texts are in [`app/src/main/assets/licenses`](app/src/main/assets/licenses).
 | [Unihan database](https://www.unicode.org/charts/unihan.html) | the origin of many meanings and readings in `characters.tsv` | [Unicode License](app/src/main/assets/licenses/unicode.txt) |
 | [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) | `courses.tsv`, `words.tsv`, word frequency and readings in `characters.tsv` | [MIT](app/src/main/assets/licenses/mit-hsk.txt) |
 | [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) | translations in `words.tsv` | [CC BY-SA 4.0](app/src/main/assets/licenses/cc-by-sa-4.0.txt) |
+| [Py-FSRS](https://github.com/open-spaced-repetition/py-fsrs) | the formulas and default parameters of the review scheduler, rewritten in Kotlin | [MIT](app/src/main/assets/licenses/mit-fsrs.txt) |
 | AndroidX, Jetpack Compose, Material icons, Kotlin | libraries | [Apache 2.0](app/src/main/assets/licenses/apache-2.0.txt) |
 
 ## Changes

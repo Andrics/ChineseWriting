@@ -70,6 +70,13 @@ private val SOURCES = listOf(
         "cc-by-sa-4.0.txt",
     ),
     Source(
+        "FSRS",
+        "The method that decides when a character comes back for review. © Open Spaced Repetition. Changed: rewritten in Kotlin.",
+        "https://github.com/open-spaced-repetition/py-fsrs",
+        "MIT License",
+        "mit-fsrs.txt",
+    ),
+    Source(
         "AndroidX, Jetpack Compose, Material icons and Kotlin",
         "The libraries that this app is built with",
         "https://developer.android.com/jetpack",
