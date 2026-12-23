@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Lets you publish a new version without a code change, such as after setting the signing key.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -91,17 +93,50 @@ jobs:
         if: always()
         run: python3 tools/print_screenshots.py app/build/screenshots
 
+  signing:
+    name: Test signing with a throwaway key
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v8
+        with:
+          name: chinese-writing-apk
+      # Windows PowerShell 5.1, which every Windows computer has.
+      - name: Make a key
+        shell: powershell
+        run: tools/create_signing_key.ps1 -TestFolder "$env:RUNNER_TEMP/key"
+      - name: Sign with it
+        shell: bash
+        run: tools/test_sign_apk.sh app-release.apk "$RUNNER_TEMP/key"
+
   publish:
     name: Publish the app
-    needs: [build, device]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, device, signing]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
       - uses: actions/download-artifact@v8
         with:
           name: chinese-writing-apk
+      # Only this step sees the key: not the build, the tests or pull requests.
+      - name: Sign with the permanent key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: tools/sign_apk.sh app-release.apk
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}

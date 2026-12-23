@@ -42,10 +42,15 @@ You need JDK 21 and the Android SDK. Open the project in Android Studio, or run:
 
 The screen tests save screenshots to `app/build/screenshots`.
 
-Release builds are signed if `SIGNING_KEYSTORE` (a path), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
-`SIGNING_KEY_PASSWORD` are set in the environment. Without them they use the debug key of the machine that
-built them, so Android refuses to update one build with another from a different machine. Save a backup in the
-settings before you uninstall the old one, and load it in the new one. Keys never go into the repository.
+### Signing
+
+Android only updates an app with a build that was signed with the same key. CI signs what it publishes with a
+permanent key from two repository secrets, `SIGNING_KEY` and `SIGNING_PASSWORD`. Without them, and in local
+builds, the app has the debug key of the machine that built it. To change from one key to another, save a backup
+in the settings, uninstall the app, install the new one and load the backup.
+
+[`tools/create_signing_key.ps1`](tools/create_signing_key.ps1) makes the key on Windows and guides you through
+storing it. Keep a copy of the key and its password somewhere safe, and never put them into the repository.
 
 ## How it is organized
 
