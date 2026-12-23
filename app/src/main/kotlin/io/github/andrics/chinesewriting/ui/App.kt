@@ -135,9 +135,10 @@ private fun AppFrame(navigation: NavState, windowSize: WindowSize) {
         if (showNavigation && windowSize.useRail) {
             NavigationRail(Modifier.fillMaxHeight(), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 Spacer(Modifier.weight(1f))
+                val isInSettings = navigation.current.route == Route.Settings
                 for (section in Section.entries) {
                     NavigationRailItem(
-                        selected = navigation.section == section,
+                        selected = navigation.section == section && !isInSettings,
                         onClick = { navigator.select(section) },
                         icon = { SectionIcon(section) },
                         label = { Text(section.label) },
@@ -145,7 +146,7 @@ private fun AppFrame(navigation: NavState, windowSize: WindowSize) {
                 }
                 Spacer(Modifier.weight(1f))
                 NavigationRailItem(
-                    selected = navigation.current.route == Route.Settings,
+                    selected = isInSettings,
                     onClick = { navigator.open(Route.Settings) },
                     icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
                     label = { Text("Settings") },

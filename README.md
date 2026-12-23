@@ -2,7 +2,13 @@
 
 An Android app for learning to write Chinese characters by hand, with a pen on a tablet or a finger on a phone.
 
-<!-- screenshots -->
+![A character with its stroke order, meaning, parts and words on a tablet](docs/screenshots/tablet-character.png)
+
+| | | | |
+| --- | --- | --- | --- |
+| ![Start screen](docs/screenshots/phone-learn-new.png) | ![Character page](docs/screenshots/phone-character.png) | ![A corrected mistake](docs/screenshots/phone-practice-hint.png) | ![Tracing in the dark theme](docs/screenshots/phone-practice-dark.png) |
+
+![Squared paper with a text to copy, in the dark theme](docs/screenshots/tablet-pad-dark.png)
 
 ## What it does
 

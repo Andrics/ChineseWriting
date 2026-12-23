@@ -36,6 +36,7 @@ import io.github.andrics.chinesewriting.navigation.Route
 import io.github.andrics.chinesewriting.ui.LocalNavigator
 import io.github.andrics.chinesewriting.ui.LocalProgress
 import io.github.andrics.chinesewriting.ui.LocalServices
+import io.github.andrics.chinesewriting.ui.LocalWindowSize
 import io.github.andrics.chinesewriting.ui.components.Loading
 import io.github.andrics.chinesewriting.ui.components.ScreenPadding
 import io.github.andrics.chinesewriting.ui.components.SymbolTile
@@ -79,7 +80,8 @@ private fun LevelGrid(level: CourseLevel) {
     val firstNew = level.units.indexOfFirst { unit -> unit.symbols.any { it !in progress.cards } }.coerceAtLeast(0)
     val firstItem = level.units.take(firstNew).sumOf { it.symbols.size + 1 }
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(62.dp),
+        // A lesson has ten symbols, so it fills one or two whole rows.
+        columns = GridCells.Fixed(if (LocalWindowSize.current.useRail) 10 else 5),
         modifier = Modifier.fillMaxSize(),
         state = rememberLazyGridState(initialFirstVisibleItemIndex = firstItem),
         contentPadding = ScreenPadding,

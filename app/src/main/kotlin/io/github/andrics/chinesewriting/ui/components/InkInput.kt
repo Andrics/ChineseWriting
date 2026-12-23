@@ -45,7 +45,7 @@ fun rememberLiveInk(): LiveInk {
     val view = LocalView.current
     DisposableEffect(view) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            view.requestUnbufferedDispatch(InputDevice.SOURCE_STYLUS or InputDevice.SOURCE_TOUCHSCREEN)
+            view.requestUnbufferedDispatch(InputDevice.SOURCE_CLASS_POINTER)
         }
         onDispose {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) view.requestUnbufferedDispatch(InputDevice.SOURCE_CLASS_NONE)
