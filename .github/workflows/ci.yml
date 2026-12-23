@@ -32,7 +32,7 @@ jobs:
         run: tools/test_ci_changes.sh
       - name: Choose
         id: changes
-        run: printf "app=false\nsigning=true\n" >> "$GITHUB_OUTPUT"
+        run: tools/ci_changes.sh "$GITHUB_EVENT_NAME" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build, lint and test
