@@ -15,8 +15,29 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Choose the checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.changes.outputs.app }}
+      signing: ${{ steps.changes.outputs.signing }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # All commits and tags, to compare with the last published version.
+          fetch-depth: 0
+          filter: blob:none
+      - name: Test the choice
+        run: tools/test_ci_changes.sh
+      - name: Choose
+        id: changes
+        run: tools/ci_changes.sh "$GITHUB_EVENT_NAME" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build, lint and test
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -55,6 +76,8 @@ jobs:
 
   device:
     name: Test on an emulated tablet
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -95,7 +118,11 @@ jobs:
 
   signing:
     name: Test signing with a throwaway key
-    needs: build
+    needs: [changes, build]
+    # Also runs when the build was skipped, but not when it failed.
+    if: >-
+      !cancelled() && needs.changes.outputs.signing == 'true' &&
+      (needs.build.result == 'success' || needs.changes.outputs.app == 'false')
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -107,6 +134,14 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: chinese-writing-apk
+        if: needs.changes.outputs.app == 'true'
+      - name: Get the published app instead of building it
+        if: needs.changes.outputs.app == 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release download --pattern chinese-writing.apk --output app-release.apk
       # Windows PowerShell 5.1, which every Windows computer has.
       - name: Make a key
         shell: powershell
@@ -117,8 +152,8 @@ jobs:
 
   publish:
     name: Publish the app
-    needs: [build, device, signing]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [changes, build, device, signing]
+    if: needs.changes.outputs.app == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -42,6 +42,10 @@ You need JDK 21 and the Android SDK. Open the project in Android Studio, or run:
 
 The screen tests save screenshots to `app/build/screenshots`.
 
+CI runs only the checks that a change needs, and publishes a new version only when the app changed.
+[`tools/ci_changes.sh`](tools/ci_changes.sh) lists the files that don't affect the app. Any other file gets
+every check.
+
 ### Signing
 
 Android only updates an app with a build that was signed with the same key. CI signs what it publishes with a
