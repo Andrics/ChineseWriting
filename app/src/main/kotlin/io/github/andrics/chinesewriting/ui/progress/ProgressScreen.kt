@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -41,7 +42,6 @@ import io.github.andrics.chinesewriting.ui.components.TopBar
 import io.github.andrics.chinesewriting.ui.components.rememberLoaded
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.max
 
 private const val CHART_DAYS = 14
@@ -107,6 +107,7 @@ private fun Stat(value: String, label: String, detail: String) {
 private fun ActivityChart(today: Long) {
     val progress = LocalProgress.current
     val goal = LocalSettings.current.dailyGoal
+    val locale = LocalConfiguration.current.locales[0]
     val days = (today - CHART_DAYS + 1..today).map { it to progress.today(it).written }
     val top = max(goal, days.maxOf { it.second })
     Card(
@@ -146,7 +147,7 @@ private fun ActivityChart(today: Long) {
                             )
                         }
                         Text(
-                            date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+                            date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
                             Modifier.padding(top = 6.dp),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
