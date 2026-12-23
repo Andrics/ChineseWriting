@@ -61,9 +61,9 @@ class JsonFileStoreTest {
         store.update(withCard("人"))
         val backup = store.encode()
         store.update { Progress() }
-        store.restore(backup)
+        store.update { store.decode(backup) }
         assertTrue("人" in store.value.value["zh"].cards)
-        assertThrows(SerializationException::class.java) { store.restore("hello") }
+        assertThrows(SerializationException::class.java) { store.decode("hello") }
         assertTrue("人" in store.value.value["zh"].cards)
     }
 }

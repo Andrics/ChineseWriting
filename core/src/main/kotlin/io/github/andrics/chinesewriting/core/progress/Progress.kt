@@ -68,6 +68,8 @@ data class SystemProgress(
         return best
     }
 
+    val isEmpty get() = cards.isEmpty() && days.isEmpty() && favorites.isEmpty()
+
     fun toggleFavorite(symbol: String): SystemProgress =
         copy(favorites = if (symbol in favorites) favorites - symbol else favorites + symbol)
 }
@@ -75,6 +77,8 @@ data class SystemProgress(
 /** Everything the app saves about learning, for all writing systems. This is also the backup format. */
 @Serializable
 data class Progress(val version: Int = VERSION, val systems: Map<String, SystemProgress> = emptyMap()) {
+    val isEmpty get() = systems.values.all { it.isEmpty }
+
     operator fun get(systemId: String): SystemProgress = systems[systemId] ?: SystemProgress()
 
     fun update(systemId: String, change: (SystemProgress) -> SystemProgress): Progress =

@@ -43,6 +43,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) viewModel.container.backUp()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         viewModel.saveNavigation()
         super.onSaveInstanceState(outState)

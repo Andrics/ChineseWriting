@@ -50,13 +50,10 @@ class JsonFileStore<T>(
     fun encode(): String = JSON.encodeToString(serializer, state.value)
 
     /** @throws SerializationException if [text] is not a value of this store */
-    fun restore(text: String) {
-        val restored = try {
-            JSON.decodeFromString(serializer, text)
-        } catch (e: IllegalArgumentException) {
-            throw SerializationException("Not a valid backup", e)
-        }
-        update { restored }
+    fun decode(text: String): T = try {
+        JSON.decodeFromString(serializer, text)
+    } catch (e: IllegalArgumentException) {
+        throw SerializationException("Not a valid backup", e)
     }
 
     private fun read(): T? {
