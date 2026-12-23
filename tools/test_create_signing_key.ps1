@@ -5,13 +5,19 @@ New-Item -ItemType Directory -Force $Folder | Out-Null
 
 # These replace the commands that need a person.
 $global:pasted = @()
-function Read-Host { $global:pasted += Get-Clipboard -Raw }
+$global:prompts = 0
+function Read-Host {
+    # At every step, first lose the clipboard and ask for another copy.
+    $global:prompts++
+    if ($global:prompts % 2) { Set-Clipboard 'something else'; return 'c' }
+    $global:pasted += Get-Clipboard -Raw
+}
 function Start-Process { }
 
 $script = Get-Content -Raw "$PSScriptRoot/create_signing_key.ps1"
 Invoke-Expression $script
 if ($pasted.Count -ne 3) { throw "Expected three steps, but there were $($pasted.Count)." }
-if ($pasted[1] -ne $pasted[2]) { throw 'The password must stay on the clipboard for the safe copy.' }
+if ($pasted[1] -ne $pasted[2]) { throw 'The password must be copied again for the safe copy.' }
 if (Get-Clipboard -Raw) { throw 'The clipboard must be empty at the end.' }
 
 $file = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Chinese Writing signing key/chinese-writing-signing-key.p12'
