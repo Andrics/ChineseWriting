@@ -17,7 +17,8 @@ An Android app for learning to write Chinese characters by hand, with a pen on a
 - **Works offline**, without an account, ads or tracking. Progress can be saved to a file and restored.
 - **Adapts** to phones, tablets, split screen, and the light or dark theme of the device.
 
-It needs Android 8.0 or later.
+It needs Android 8.0 or later. To install it, open `chinese-writing.apk` from the
+[preview release](https://github.com/Andrics/ChineseWriting/releases/tag/preview) on your device.
 
 ## Building
 
@@ -33,7 +34,9 @@ You need JDK 21 and the Android SDK. Open the project in Android Studio, or run:
 The screen tests save screenshots to `app/build/screenshots`.
 
 Release builds are signed if `SIGNING_KEYSTORE` (a path), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
-`SIGNING_KEY_PASSWORD` are set in the environment. Keys never go into the repository.
+`SIGNING_KEY_PASSWORD` are set in the environment. Without them they use the debug key of the machine that
+built them, so Android refuses to update one build with another from a different machine. Save a backup in the
+settings before you uninstall the old one. Keys never go into the repository.
 
 ## How it is organized
 

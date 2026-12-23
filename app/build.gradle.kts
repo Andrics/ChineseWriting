@@ -17,7 +17,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // The key is never in the repository. Without these variables, release builds are left unsigned.
+    // The key is never in the repository. Without these variables, release builds use the debug key
+    // of the machine, which is enough to install them but not to update an app signed elsewhere.
     val keystore = System.getenv("SIGNING_KEYSTORE")
     if (!keystore.isNullOrEmpty()) {
         signingConfigs.create("release") {
@@ -30,7 +31,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
