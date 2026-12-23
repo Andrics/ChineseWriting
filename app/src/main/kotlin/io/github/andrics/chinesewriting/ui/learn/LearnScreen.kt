@@ -2,6 +2,7 @@ package io.github.andrics.chinesewriting.ui.learn
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -101,7 +102,7 @@ fun LearnScreen() {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item(key = "lesson") {
+            item(key = "lesson", span = { GridItemSpan((maxLineSpan - 1).coerceAtLeast(1)) }) {
                 val (course, unit) = loaded.nextUnit(progress)
                 LessonCard(course, unit)
             }
@@ -213,9 +214,12 @@ private fun LessonCard(course: Course, unit: CourseUnit) {
             Text(unit.title, style = MaterialTheme.typography.headlineSmall)
             Text("$known of ${unit.symbols.size} learned", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.weight(1f))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (symbol in unit.symbols.sortedBy { it in progress.cards }.take(5)) {
-                    GlyphImage(symbol, MaterialTheme.colorScheme.onPrimaryContainer, Modifier.weight(1f, fill = false).size(48.dp))
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val count = (maxWidth / 58.dp).toInt()
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for (symbol in unit.symbols.sortedBy { it in progress.cards }.take(count)) {
+                        GlyphImage(symbol, MaterialTheme.colorScheme.onPrimaryContainer, Modifier.size(48.dp))
+                    }
                 }
             }
             Spacer(Modifier.weight(1f))

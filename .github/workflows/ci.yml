@@ -27,6 +27,7 @@ jobs:
       - name: Test
         run: ./gradlew test --continue
       - name: Lint and build
+        if: "!cancelled()"
         run: ./gradlew :app:lintDebug :app:assembleDebug :app:assembleRelease
       - name: Show the screenshots in the log
         if: always()

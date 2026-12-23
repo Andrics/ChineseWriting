@@ -37,7 +37,9 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 private const val PHONE = "w411dp-h891dp-xhdpi"
-private const val TABLET = "w1280dp-h800dp-mdpi"
+private const val PHONE_DARK = "w411dp-h891dp-night-xhdpi"
+private const val TABLET = "w1280dp-h800dp-hdpi"
+private const val TABLET_DARK = "w1280dp-h800dp-night-hdpi"
 
 /** Uses the app like a person would, on a phone and on a tablet, and takes the screenshots. */
 @RunWith(AndroidJUnit4::class)
@@ -50,7 +52,11 @@ class AppTest {
     private val progress get() = container.progress.value.value["zh"]
 
     private fun screenshot(name: String) {
-        compose.waitForIdle()
+        // Symbols load on another thread, which the test framework doesn't wait for.
+        repeat(5) {
+            Thread.sleep(150)
+            compose.waitForIdle()
+        }
         compose.onRoot().captureRoboImage(File(System.getProperty("screenshots.dir"), "$name.png").path)
     }
 
@@ -166,7 +172,7 @@ class AppTest {
     }
 
     @Test
-    @Config(sdk = [35], qualifiers = "$PHONE-night")
+    @Config(sdk = [35], qualifiers = PHONE_DARK)
     fun `dark theme on a phone`() {
         practiseForTwoWeeks()
         waitForText("Review")
@@ -189,7 +195,8 @@ class AppTest {
         waitForText("Review")
         screenshot("tablet-learn")
         compose.onNode(hasText("First steps") and hasText("Simple characters", substring = true)).performClick()
-        waitForText("Numbers")
+        // It opens at the first lesson that has something new.
+        waitForText("Nature")
         screenshot("tablet-course")
         open("爱")
         compose.mainClock.advanceTimeBy(3_000)
@@ -199,7 +206,8 @@ class AppTest {
         write("爱", strokes = 6)
         compose.mainClock.advanceTimeBy(1_000)
         screenshot("tablet-practice")
-        write("爱".also { compose.onNodeWithContentDescription("Start over").performClick() })
+        compose.onNodeWithContentDescription("Start over").performClick()
+        write("爱")
         waitForText("Perfect")
         compose.mainClock.advanceTimeBy(1_500)
         screenshot("tablet-practice-done")
@@ -209,7 +217,7 @@ class AppTest {
     }
 
     @Test
-    @Config(sdk = [35], qualifiers = "$TABLET-night")
+    @Config(sdk = [35], qualifiers = TABLET_DARK)
     fun `dark theme on a tablet`() {
         practiseForTwoWeeks()
         waitForText("Review")

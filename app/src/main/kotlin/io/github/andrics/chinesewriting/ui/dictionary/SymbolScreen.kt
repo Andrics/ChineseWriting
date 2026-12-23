@@ -148,7 +148,8 @@ private fun Header(entry: SymbolEntry, card: Card?) {
 @Composable
 private fun PracticeButtons(symbol: String) {
     val navigator = LocalNavigator.current
-    fun practise(mode: PracticeMode) = navigator.open(Route.Practice(symbol, listOf(PracticeItem(symbol, mode))))
+    // The title must not give the answer away when writing from memory.
+    fun practise(mode: PracticeMode) = navigator.open(Route.Practice("Practice", listOf(PracticeItem(symbol, mode))))
     Row(Modifier.widthIn(max = 460.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton(onClick = { practise(PracticeMode.Trace) }, modifier = Modifier.weight(1f).height(52.dp)) { Text("Trace") }
         Button(onClick = { practise(PracticeMode.Memory) }, modifier = Modifier.weight(1f).height(52.dp)) {

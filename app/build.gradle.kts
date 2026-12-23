@@ -51,7 +51,7 @@ android {
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
     }
 
-    sourceSets["main"].assets.srcDir("../languages/chinese/data")
+    sourceSets["main"].assets.directories += "../languages/chinese/data"
 
     testOptions {
         unitTests {
