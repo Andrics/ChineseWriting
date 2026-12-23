@@ -16,6 +16,7 @@ import androidx.test.uiautomator.Until
 import io.github.andrics.chinesewriting.core.progress.SystemProgress
 import io.github.andrics.chinesewriting.navigation.Route
 import io.github.andrics.chinesewriting.platform.DocumentFolder
+import java.io.ByteArrayOutputStream
 import java.util.regex.Pattern
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -79,7 +80,13 @@ class AutoBackupTest {
     private fun press(label: String) {
         val selector = By.text(Pattern.compile(label, Pattern.CASE_INSENSITIVE)).clickable(true)
         val button = device.wait(Until.findObject(selector), 60_000)
-        checkNotNull(button) { "There is no button \"$label\"" }.click()
+        checkNotNull(button) { "There is no button \"$label\". On the screen: ${screenTexts()}" }.click()
+    }
+
+    /** Shows in the test results what was there instead, such as a message from Android. */
+    private fun screenTexts(): List<String> {
+        val screen = ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString()
+        return Regex(" text=\"([^\"]+)\"").findAll(screen).map { it.groupValues[1] }.toList()
     }
 
     private fun waitForText(text: String) = compose.waitUntil(60_000) {
