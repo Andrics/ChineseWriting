@@ -12,8 +12,10 @@ android {
         applicationId = "io.github.andrics.chinesewriting"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        // CI numbers its builds. The release is named after the same number.
+        val buildNumber = System.getenv("BUILD_NUMBER")?.toInt() ?: 1
+        versionCode = buildNumber
+        versionName = "1.0.$buildNumber"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

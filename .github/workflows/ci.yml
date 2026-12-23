@@ -31,6 +31,9 @@ jobs:
         run: ./gradlew test --continue
       - name: Lint and build
         if: "!cancelled()"
+        env:
+          # Android only installs an update that has a higher number than the installed app.
+          BUILD_NUMBER: ${{ github.run_number }}
         run: ./gradlew :app:lintDebug :app:assembleDebug :app:assembleRelease
       - name: Show the screenshots in the log
         if: always()
@@ -92,12 +95,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: chinese-writing-apk
-      - name: Replace the preview release
+      - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: 1.0.${{ github.run_number }}
         run: |
           mv app-release.apk chinese-writing.apk
-          gh release delete preview --yes --cleanup-tag || true
-          gh release create preview chinese-writing.apk --prerelease --target "$GITHUB_SHA" \
-            --title "Preview build" --notes "The latest build of the main branch. Open chinese-writing.apk on your device to install it."
+          gh release create "v$VERSION" chinese-writing.apk --latest --target "$GITHUB_SHA" \
+            --title "Chinese Writing $VERSION" --generate-notes \
+            --notes "Open chinese-writing.apk on your Android device to install the app."
