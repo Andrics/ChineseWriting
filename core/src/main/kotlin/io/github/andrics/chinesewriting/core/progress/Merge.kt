@@ -42,11 +42,11 @@ private fun Card.merge(other: Card) = mergeSchedule(this, other).copy(
     bestStars = max(bestStars, other.bestStars),
 )
 
-/** The day of the last review that changed the schedule. */
-private val Card.scheduledDay get() = dueDay - intervalDays
-
-private val byStrength = compareBy<Card>({ it.intervalDays }, { it.dueDay }, { it.streak }, { it.ease })
-private val byRecency = compareBy<Card>({ it.scheduledDay }, { it.lapses }, { it.streak == 0 }).then(byStrength)
+// The interval compares cards from before and after the switch to FSRS, because older ones have no stability yet.
+private val byStrength = compareBy<Card>(
+    { it.intervalDays }, { it.stability }, { it.dueDay }, { it.streak }, { -it.difficulty }, { it.ease },
+)
+private val byRecency = compareBy<Card>({ it.lastDay }, { it.lapses }, { it.streak == 0 }).then(byStrength)
 
 /** Picks one of the two, because the fields of a schedule only make sense together. */
 private fun mergeSchedule(a: Card, b: Card): Card {

@@ -70,6 +70,16 @@ class MergeTest {
     }
 
     @Test
+    fun `a card from before FSRS merges with a converted one`() {
+        val old = Card(ease = 2.3f, intervalDays = 30, dueDay = 130, streak = 4, reviews = 4)
+        val converted = review(old, 130L to Grade.Good)
+        assertEquals(converted, merge(old, converted))
+        // The other device started later and knows less, so the old schedule stays complete.
+        val fresh = review(null, 110L to Grade.Good)
+        assertEquals(old, merge(old, fresh))
+    }
+
+    @Test
     fun `merging back and forth ends with the same progress on both devices`() {
         val random = Random(1)
         fun practise(start: Card?, from: Long, times: Int): Card {
@@ -82,7 +92,11 @@ class MergeTest {
             return card ?: Card(firstDay = from, dueDay = from)
         }
         repeat(20_000) {
-            val shared = if (random.nextBoolean()) practise(null, 50, random.nextInt(4)) else null
+            val shared = when (random.nextInt(3)) {
+                0 -> null
+                1 -> practise(null, 50, random.nextInt(4))
+                else -> Card(ease = 2.3f, intervalDays = 30, dueDay = 90, streak = 4, reviews = 4)
+            }
             val a = practise(shared, 100L + random.nextInt(20), random.nextInt(5))
             val b = practise(shared, 100L + random.nextInt(20), random.nextInt(5))
             val merged = merge(a, b)
