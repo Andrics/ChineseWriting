@@ -69,6 +69,9 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # Building next to the emulator slows it down so much that the tests run into their time limits.
+      - name: Build
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -77,9 +80,11 @@ jobs:
           profile: pixel_tablet
           disable-animations: true
           script: |
-            ./gradlew :app:connectedDebugAndroidTest :app:assembleRelease
-            grep -rhE '<(testsuite|testcase) ' app/build/outputs/androidTest-results
+            ./gradlew :app:connectedDebugAndroidTest
             tools/smoke_test.sh
+      - name: Show the test results in the log
+        if: always()
+        run: find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} +
       - name: Show the screenshot in the log
         if: always()
         run: python3 tools/print_screenshots.py app/build/screenshots

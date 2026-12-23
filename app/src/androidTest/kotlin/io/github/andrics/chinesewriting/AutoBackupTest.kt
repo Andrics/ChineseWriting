@@ -60,7 +60,7 @@ class AutoBackupTest {
         // File names contain the time in seconds.
         Thread.sleep(1_100)
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
-        val limit = System.currentTimeMillis() + 20_000
+        val limit = System.currentTimeMillis() + 60_000
         while (container.autoBackup.state.value.savedAt == first && System.currentTimeMillis() < limit) Thread.sleep(100)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         assertEquals(listOf("人", "大"), savedFavorites())
@@ -78,11 +78,11 @@ class AutoBackupTest {
 
     private fun press(label: String) {
         val selector = By.text(Pattern.compile(label, Pattern.CASE_INSENSITIVE)).clickable(true)
-        val button = device.wait(Until.findObject(selector), 20_000)
+        val button = device.wait(Until.findObject(selector), 60_000)
         checkNotNull(button) { "There is no button \"$label\"" }.click()
     }
 
-    private fun waitForText(text: String) = compose.waitUntil(20_000) {
+    private fun waitForText(text: String) = compose.waitUntil(60_000) {
         compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
     }
 }
