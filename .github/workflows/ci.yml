@@ -75,6 +75,7 @@ jobs:
           disable-animations: true
           script: |
             ./gradlew :app:connectedDebugAndroidTest :app:assembleRelease
+            grep -rhE '<(testsuite|testcase) ' app/build/outputs/androidTest-results
             tools/smoke_test.sh
       - name: Show the screenshot in the log
         if: always()
