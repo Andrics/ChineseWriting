@@ -9,5 +9,7 @@ captures/
 # Never commit signing keys
 *.jks
 *.keystore
+*.p12
+*.pfx
 keystore.properties
 __pycache__/
