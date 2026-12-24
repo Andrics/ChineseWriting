@@ -1,6 +1,7 @@
 # Chinese Writing
 
 An Android app for learning to write Chinese characters by hand, with a pen on a tablet or a finger on a phone.
+Made for Hunain Siddiqui, a university friend.
 
 ![A character with its stroke order, meaning, parts and words on a tablet](docs/screenshots/tablet-character.png)
 
