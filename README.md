@@ -25,6 +25,7 @@ Made for Hunain Siddiqui, a university friend.
 - **Works offline**, without an account, ads or tracking. Progress can be saved to a file and
   restored.
 - **Backs up by itself**, if you like, to a folder you choose, and **merges progress** from two devices.
+- **Listens.** The settings have a form for feedback, which is sent with your own email app.
 - **Adapts** to phones, tablets, split screen, and the light or dark theme of the device.
 
 It needs Android 8.0 or later. To install it, open `chinese-writing.apk` from the

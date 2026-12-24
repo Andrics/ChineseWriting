@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -21,7 +22,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.core.net.MailTo
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -33,6 +36,7 @@ import io.github.andrics.chinesewriting.core.practice.PracticeResult
 import io.github.andrics.chinesewriting.core.progress.Progress
 import io.github.andrics.chinesewriting.core.progress.SystemProgress
 import io.github.andrics.chinesewriting.navigation.Route
+import io.github.andrics.chinesewriting.ui.settings.FEEDBACK_ADDRESS
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -293,6 +297,58 @@ class AppTest {
         compose.onNodeWithText("Back up automatically").performScrollTo().performClick()
         compose.onNodeWithText("Change folder").assertDoesNotExist()
         assertEquals(null, container.autoBackup.state.value.folder)
+    }
+
+    @Test
+    fun `feedback opens in the email app and then has to wait`() {
+        val send = openFeedback()
+        send.assertIsNotEnabled()
+        compose.onNodeWithTag("subject").performTextInput("Stroke order of 学")
+        send.assertIsNotEnabled()
+        compose.onNodeWithTag("message").performTextInput("x".repeat(3_000))
+        compose.onNodeWithText("2000 of 2000").assertExists()
+        compose.onNodeWithTag("message").performTextReplacement("The third stroke & the fourth look swapped.")
+        screenshot("phone-feedback")
+
+        send.performScrollTo().assertIsEnabled().performClick()
+        val request = shadowOf(compose.activity).nextStartedActivity
+        assertEquals(Intent.ACTION_SENDTO, request.action)
+        val mail = MailTo.parse(request.data!!)
+        assertEquals(FEEDBACK_ADDRESS, mail.to)
+        assertEquals("[Chinese Writing] Stroke order of 学", mail.subject)
+        assertTrue(mail.body, mail.body!!.startsWith("The third stroke & the fourth look swapped.\r\n"))
+
+        waitForText("You can write another one in 5 minutes")
+        send.assertIsNotEnabled()
+        assertEquals(1, container.feedback.value.value.sentAt.size)
+        // Leaving the screen does not end the pause.
+        compose.onNodeWithContentDescription("Back").performClick()
+        openFeedback().assertIsNotEnabled()
+        waitForText("You can write another one in")
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = PHONE_DARK)
+    fun `feedback without an email app shows the address`() {
+        shadowOf(compose.activity.application).checkActivities(true)
+        val send = openFeedback()
+        compose.onNodeWithTag("subject").performTextInput("Hello")
+        compose.onNodeWithTag("message").performTextInput("很好用！")
+        send.performScrollTo().performClick()
+        waitForText(FEEDBACK_ADDRESS)
+        screenshot("phone-feedback-dark")
+        // Nothing was sent, so there is nothing to wait for.
+        send.assertIsEnabled()
+        assertTrue(container.feedback.value.value.sentAt.isEmpty())
+    }
+
+    /** Returns the button that sends the message. */
+    private fun openFeedback(): SemanticsNodeInteraction {
+        compose.runOnUiThread { navigator().open(Route.Settings) }
+        waitForText("Send feedback")
+        compose.onNodeWithText("Send feedback").performScrollTo().performClick()
+        waitForTag("subject")
+        return compose.onNodeWithText("Open in email app")
     }
 
     private fun loadBackup(file: File) {

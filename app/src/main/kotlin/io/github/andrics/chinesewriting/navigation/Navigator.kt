@@ -29,6 +29,9 @@ sealed interface Route {
     data object Settings : Route
 
     @Serializable
+    data object Feedback : Route
+
+    @Serializable
     data object Licenses : Route
 
     @Serializable
