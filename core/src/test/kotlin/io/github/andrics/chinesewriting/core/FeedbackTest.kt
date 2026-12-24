@@ -82,9 +82,9 @@ class FeedbackTest {
         assertTrue(FeedbackMail("a", "b").isComplete)
         assertFalse(FeedbackMail(" \n", "b").isComplete)
         assertFalse(FeedbackMail("a", "\t ").isComplete)
-        val (_, fields) = read(FeedbackMail("s".repeat(9_999), "m".repeat(9_999)).toUri("me@example.com", ""))
-        assertEquals(FeedbackMail.MAX_SUBJECT, fields.getValue("subject").count { it == 's' })
-        assertEquals(FeedbackMail.MAX_MESSAGE, fields.getValue("body").count { it == 'm' })
+        val (_, fields) = read(FeedbackMail("笔".repeat(9_999), "画".repeat(9_999)).toUri("me@example.com", ""))
+        assertEquals(FeedbackMail.MAX_SUBJECT, fields.getValue("subject").count { it == '笔' })
+        assertEquals(FeedbackMail.MAX_MESSAGE, fields.getValue("body").count { it == '画' })
         assertEquals("ab", "ab😀".limitTo(3))
         assertEquals("ab😀", "ab😀c".limitTo(4))
     }
