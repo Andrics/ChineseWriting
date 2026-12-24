@@ -143,7 +143,10 @@ fun SettingsScreen() {
                     "Everything stays on this device. The app needs no account and no internet.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                OutlinedButton(onClick = { navigator.open(Route.Licenses) }) { Text("Sources and licenses") }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = { navigator.open(Route.Feedback) }) { Text("Send feedback") }
+                    OutlinedButton(onClick = { navigator.open(Route.Licenses) }) { Text("Sources and licenses") }
+                }
             }
         }
     }

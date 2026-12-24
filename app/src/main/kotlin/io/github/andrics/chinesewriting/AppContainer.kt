@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import io.github.andrics.chinesewriting.chinese.ChineseWritingSystem
+import io.github.andrics.chinesewriting.core.feedback.FeedbackLog
 import io.github.andrics.chinesewriting.core.model.WritingSystem
 import io.github.andrics.chinesewriting.core.progress.AutoBackup
 import io.github.andrics.chinesewriting.core.progress.AutoBackupState
@@ -36,6 +37,7 @@ class AppContainer(private val context: Context) {
 
     val settings = JsonFileStore(File(context.filesDir, "settings.json"), Settings.serializer(), Settings(), scope)
     val progress = JsonFileStore(File(context.filesDir, "progress.json"), Progress.serializer(), Progress(), scope)
+    val feedback = JsonFileStore(File(context.noBackupFilesDir, "feedback.json"), FeedbackLog.serializer(), FeedbackLog(), scope)
     val autoBackup = AutoBackup(
         // Android copies the other files to a new device, where the folder and the device id would be wrong.
         JsonFileStore(File(context.noBackupFilesDir, "auto-backup.json"), AutoBackupState.serializer(), AutoBackupState(), scope),

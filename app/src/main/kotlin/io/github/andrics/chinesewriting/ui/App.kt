@@ -59,6 +59,7 @@ import io.github.andrics.chinesewriting.ui.learn.LearnScreen
 import io.github.andrics.chinesewriting.ui.pad.PadScreen
 import io.github.andrics.chinesewriting.ui.practice.PracticeScreen
 import io.github.andrics.chinesewriting.ui.progress.ProgressScreen
+import io.github.andrics.chinesewriting.ui.settings.FeedbackScreen
 import io.github.andrics.chinesewriting.ui.settings.LicensesScreen
 import io.github.andrics.chinesewriting.ui.settings.SettingsScreen
 import io.github.andrics.chinesewriting.ui.theme.AppTheme
@@ -205,6 +206,7 @@ private fun Screen(entry: NavEntry) {
         Route.Pad -> PadScreen(entry)
         Route.Progress -> ProgressScreen()
         Route.Settings -> SettingsScreen()
+        Route.Feedback -> FeedbackScreen()
         Route.Licenses -> LicensesScreen()
         is Route.Course -> CourseScreen(route)
         is Route.Symbol -> SymbolScreen(route.symbol)
